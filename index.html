@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Игра 2048 со счётом, отменой хода и местной таблицей рекордов.">
+  <title>2048 · Клетки</title>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <main class="game">
+    <header class="heading">
+      <div><p class="eyebrow">Клетки</p><h1>2048</h1></div>
+      <div class="score-box"><span>Очки</span><output id="score">0</output></div>
+    </header>
+    <p class="intro">Сдвигай числа. Соединяй одинаковые.</p>
+    <nav class="toolbar" aria-label="Действия игры">
+      <button id="restart" type="button" disabled>Заново</button>
+      <button id="undo" type="button" disabled>Назад на ход</button>
+      <button id="show-records" type="button" disabled>Рекорды</button>
+    </nav>
+    <div class="board-frame">
+      <div id="board" role="group" aria-label="Игровое поле 4 на 4">
+        <div id="grid" class="grid" aria-hidden="true"></div>
+        <div id="tiles" class="tiles"></div>
+      </div>
+    </div>
+    <p id="status" class="status" role="status">Поле готово.</p>
+    <div id="mobile-controls" class="controls" hidden aria-label="Направление хода">
+      <button type="button" data-direction="up" aria-label="Вверх">↑</button>
+      <div>
+        <button type="button" data-direction="left" aria-label="Влево">←</button>
+        <button type="button" data-direction="down" aria-label="Вниз">↓</button>
+        <button type="button" data-direction="right" aria-label="Вправо">→</button>
+      </div>
+    </div>
+    <p id="storage-error" class="error" role="status"></p>
+    <details class="rules">
+      <summary>Как играть</summary>
+      <p>На компьютере используй стрелки клавиатуры. На телефоне — кнопки под полем.</p>
+      <p>Соседние одинаковые числа объединяются. По правилам этой работы слияние повторяется в том же ходе: четыре двойки дают восьмёрку и 16 очков.</p>
+      <p>После удачного хода появляется одно новое число. 2048 не останавливает игру. Конец — когда больше нет ходов.</p>
+    </details>
+    <dialog id="finish" aria-labelledby="finish-title">
+      <h2 id="finish-title">Ходов больше нет</h2>
+      <p>Твой результат: <strong id="final-score">0</strong></p>
+      <p id="saved-message" role="status"></p>
+      <form id="record-form" hidden>
+        <label for="player">Имя для таблицы</label>
+        <input id="player" name="player" maxlength="24" required autocomplete="nickname">
+        <button type="submit">Сохранить результат</button>
+      </form>
+      <p id="record-error" class="error" role="status"></p>
+      <button id="play-again" type="button">Начать заново</button>
+      <button id="finish-records" type="button" disabled>Таблица рекордов</button>
+    </dialog>
+    <dialog id="records" aria-labelledby="records-title">
+      <div class="dialog-heading"><h2 id="records-title">Лучшие 10</h2><button id="close-records" type="button">Закрыть</button></div>
+      <p>Результаты только из этого браузера.</p>
+      <p id="no-records">Пока ни одной записи.</p>
+      <table id="records-table" hidden>
+        <thead><tr><th scope="col">Имя</th><th scope="col">Очки</th><th scope="col">Дата</th></tr></thead>
+        <tbody id="records-body"></tbody>
+      </table>
+    </dialog>
+  </main>
+</body>
+</html>

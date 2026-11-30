@@ -1,0 +1,283 @@
+:root {
+  font-family: Arial, sans-serif;
+  color: #25354b;
+  background: #f1f4f8;
+  font-size: 16px;
+  --gap: 10px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+}
+
+button, input {
+  font: inherit;
+}
+
+button {
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid #aabbd0;
+  border-radius: 6px;
+  color: #25354b;
+  background: #fff;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: #e2eaf5;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid #215b9c;
+  outline-offset: 3px;
+}
+
+.game {
+  width: min(100% - 32px, 464px);
+  margin: 40px auto;
+}
+
+.heading, .dialog-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+h1, h2, .eyebrow {
+  margin: 0;
+}
+
+h1 {
+  font-size: 4rem;
+  line-height: 1.1;
+}
+
+h2 {
+  font-size: 1.4rem;
+}
+
+.eyebrow {
+  color: #526681;
+}
+
+.score-box {
+  min-width: 112px;
+  padding: 12px 20px;
+  border-radius: 6px;
+  background: #dbe5f2;
+  text-align: center;
+}
+
+.score-box span, output {
+  display: block;
+}
+
+output {
+  font-size: 1.8rem;
+  font-weight: bold;
+}
+
+.intro, .rules {
+  line-height: 1.5;
+}
+
+.toolbar {
+  display: flex;
+  gap: 8px;
+  margin: 22px 0 14px;
+}
+
+.toolbar button {
+  flex: 1;
+  padding-inline: 8px;
+}
+
+.board-frame {
+  padding: 12px;
+  border-radius: 8px;
+  background: #8498b2;
+}
+
+#board {
+  position: relative;
+  aspect-ratio: 1;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--gap);
+  height: 100%;
+}
+
+.cell {
+  border-radius: 5px;
+  background: #b9c7d9;
+}
+
+.tiles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.tile {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: calc((100% - 3 * var(--gap)) / 4);
+  height: calc((100% - 3 * var(--gap)) / 4);
+  border-radius: 5px;
+  font-weight: bold;
+  font-size: clamp(1.1rem, 6vw, 2rem);
+}
+
+.tile[data-long="true"] {
+  font-size: clamp(0.8rem, 4vw, 1.4rem);
+}
+
+.moving .tile {
+  transition: left 160ms ease, top 160ms ease;
+}
+
+.merged {
+  animation: bump 180ms ease;
+}
+
+@keyframes bump {
+  50% { transform: scale(1.12); }
+}
+
+.status {
+  min-height: 1.5em;
+  line-height: 1.5;
+}
+
+.controls {
+  display: none;
+  text-align: center;
+  margin: 12px 0;
+}
+
+.controls button {
+  width: 58px;
+  margin: 3px;
+  font-size: 1.4rem;
+}
+
+.error {
+  color: #a12626;
+  line-height: 1.5;
+}
+
+.error:empty {
+  display: none;
+}
+
+.rules {
+  border-top: 1px solid #c6d0dd;
+  padding-top: 16px;
+}
+
+summary {
+  cursor: pointer;
+}
+
+dialog {
+  width: min(100% - 28px, 460px);
+  max-height: 85dvh;
+  padding: 24px;
+  border: 1px solid #aabbd0;
+  border-radius: 8px;
+  color: inherit;
+  background: #f8fafc;
+  overflow: auto;
+}
+
+dialog::backdrop {
+  background: rgb(24 39 60 / 55%);
+}
+
+dialog button {
+  margin-block: 5px;
+}
+
+form {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #8498b2;
+  border-radius: 4px;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
+  font-size: 0.9rem;
+}
+
+th, td {
+  text-align: left;
+  padding: 10px 4px;
+  border-bottom: 1px solid #c6d0dd;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px), (pointer: coarse) {
+  .controls {
+    display: block;
+  }
+
+  .game {
+    margin-block: 20px;
+  }
+}
+
+@media (max-width: 360px) {
+  :root {
+    --gap: 6px;
+  }
+
+  .toolbar {
+    gap: 4px;
+  }
+
+  .toolbar button {
+    font-size: 0.9rem;
+  }
+
+  dialog {
+    padding: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moving .tile {
+    transition: none;
+  }
+
+  .merged {
+    animation: none;
+  }
+}
