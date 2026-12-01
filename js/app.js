@@ -17,6 +17,53 @@ let previous = null;
 let records = [];
 let busy = false;
 
+function validGame(value) {
+  return value && typeof value.id === 'string' && value.id.length > 0 &&
+    Number.isSafeInteger(value.score) && value.score >= 0 && typeof value.saved === 'boolean' &&
+    Array.isArray(value.board) && value.board.length === 4 &&
+    value.board.every(row => Array.isArray(row) && row.length === 4 && row.every(number =>
+      number === 0 || Number.isSafeInteger(number) && number >= 2 && Number.isInteger(Math.log2(number))
+    )) && value.board.flat().some(Boolean);
+}
+
+function validRecords(value) {
+  return Array.isArray(value) && value.length <= 10 && value.every(record =>
+    record && typeof record.id === 'string' && typeof record.name === 'string' &&
+    record.name.trim().length > 0 && record.name.length <= 24 &&
+    Number.isSafeInteger(record.score) && record.score >= 0 &&
+    typeof record.date === 'string' && Number.isFinite(Date.parse(record.date))
+  ) && new Set(value.map(record => record.id)).size === value.length;
+}
+
+function save(nextGame = game, nextRecords = records) {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ version: 1, game: nextGame, previous, records: nextRecords }));
+    storageError.textContent = '';
+    return true;
+  } catch (error) {
+    console.warn('Не удалось сохранить игру', error);
+    storageError.textContent = 'Браузер не сохранил изменения. Можно играть, но после закрытия страницы они могут потеряться.';
+    return false;
+  }
+}
+
+try {
+  const raw = localStorage.getItem(SAVE_KEY);
+  if (raw !== null) {
+    const data = JSON.parse(raw);
+    if (!data || data.version !== 1 || !validGame(data.game) ||
+      !(data.previous === null || validGame(data.previous) && data.previous.id === data.game.id) ||
+      !validRecords(data.records)) throw new Error('Неверный формат сохранения');
+    game = data.game;
+    previous = data.previous;
+    records = data.records.sort((a, b) => b.score - a.score || a.date.localeCompare(b.date));
+  } else {
+    save();
+  }
+} catch (error) {
+  console.warn('Не удалось прочитать игру', error);
+  storageError.textContent = 'Не удалось открыть сохранение. Начата новая игра; следующий ход попробует сохранить её.';
+}
 
 function refresh(merged = []) {
   draw(game.board, merged);
@@ -25,6 +72,7 @@ function refresh(merged = []) {
   const over = isOver(game.board);
   status.textContent = over ? 'Игра окончена.' : 'Используй стрелки клавиатуры.';
   undo.disabled = true;
+  undo.disabled = !previous || over || busy;
   if (over) {
     document.querySelector('#final-score').textContent = game.score;
     if (!finish.open && !recordsDialog.open) finish.showModal();
@@ -38,6 +86,7 @@ async function play(direction) {
   previous = structuredClone(game);
   game.board = addTile(result.board);
   game.score += result.points;
+  save();
   busy = true;
   restart.disabled = true;
   undo.disabled = true;
@@ -53,6 +102,7 @@ function reset() {
   finish.close();
   document.querySelector('#record-form').reset();
   document.querySelector('#record-error').textContent = '';
+  save();
   refresh();
   restart.focus();
 }
@@ -67,6 +117,14 @@ document.addEventListener('keydown', event => {
   play(KEYS[event.key]);
 });
 
+undo.addEventListener('click', () => {
+  if (!previous || busy || isOver(game.board)) return;
+  game = previous;
+  previous = null;
+  save();
+  refresh();
+  status.textContent = 'Последний ход отменён.';
+});
 
 
 
