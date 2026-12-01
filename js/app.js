@@ -1,6 +1,7 @@
 import { KEYS, SAVE_KEY } from './data.js';
 import { createGrid, draw } from './view.js';
 import { startGame, move, addTile, isOver } from './game.js';
+import { animate } from './view.js';
 
 createGrid();
 
@@ -73,6 +74,9 @@ function refresh(merged = []) {
   status.textContent = over ? 'Игра окончена.' : 'Используй стрелки клавиатуры.';
   undo.disabled = true;
   undo.disabled = !previous || over || busy;
+  controls.hidden = over || recordsDialog.open;
+  controls.querySelectorAll('button').forEach(button => { button.disabled = busy; });
+  status.textContent = over ? 'Игра окончена.' : 'Следующий ход — за тобой.';
   if (over) {
     document.querySelector('#final-score').textContent = game.score;
     document.querySelector('#record-form').hidden = game.saved;
@@ -93,6 +97,7 @@ async function play(direction) {
   restart.disabled = true;
   undo.disabled = true;
   document.querySelector('#show-records').disabled = true;
+  await animate(result.paths);
   busy = false;
   document.querySelector('#show-records').disabled = false;
   refresh(result.merged);
@@ -184,5 +189,8 @@ document.querySelector('#record-form').addEventListener('submit', event => {
   document.querySelector('#play-again').focus();
 });
 
+controls.querySelectorAll('button').forEach(button => {
+  button.addEventListener('click', () => play(button.dataset.direction));
+});
 
 refresh();

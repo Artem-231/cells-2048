@@ -35,3 +35,14 @@ export function draw(board, merged = []) {
   }));
 }
 
+export async function animate(paths) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  layer.classList.add('moving');
+  layer.getBoundingClientRect();
+  paths.forEach(path => {
+    const tile = layer.querySelector(`[data-cell="${path.fromY * SIZE + path.fromX}"]`);
+    if (tile) position(tile, path.y, path.x);
+  });
+  await new Promise(resolve => setTimeout(resolve, 180));
+  layer.classList.remove('moving');
+}
