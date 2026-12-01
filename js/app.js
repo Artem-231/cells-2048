@@ -75,6 +75,8 @@ function refresh(merged = []) {
   undo.disabled = !previous || over || busy;
   if (over) {
     document.querySelector('#final-score').textContent = game.score;
+    document.querySelector('#record-form').hidden = game.saved;
+    document.querySelector('#saved-message').textContent = game.saved ? 'Ваш рекорд сохранён.' : 'Можно записать результат в таблицу.';
     if (!finish.open && !recordsDialog.open) finish.showModal();
   }
 }
@@ -92,6 +94,7 @@ async function play(direction) {
   undo.disabled = true;
   document.querySelector('#show-records').disabled = true;
   busy = false;
+  document.querySelector('#show-records').disabled = false;
   refresh(result.merged);
 }
 
@@ -126,6 +129,60 @@ undo.addEventListener('click', () => {
   status.textContent = 'Последний ход отменён.';
 });
 
+const showRecords = document.querySelector('#show-records');
+showRecords.disabled = false;
+document.querySelector('#finish-records').disabled = false;
+
+function openRecords() {
+  if (busy) return;
+  finish.close();
+  const body = document.querySelector('#records-body');
+  body.replaceChildren();
+  records.forEach(record => {
+    const row = document.createElement('tr');
+    [record.name, record.score, new Date(record.date).toLocaleDateString('ru-RU')].forEach(value => {
+      const cell = document.createElement('td');
+      cell.textContent = value;
+      row.append(cell);
+    });
+    body.append(row);
+  });
+  document.querySelector('#no-records').hidden = records.length > 0;
+  document.querySelector('#records-table').hidden = records.length === 0;
+  controls.hidden = true;
+  recordsDialog.showModal();
+}
+
+showRecords.addEventListener('click', openRecords);
+document.querySelector('#finish-records').addEventListener('click', openRecords);
+document.querySelector('#close-records').addEventListener('click', () => recordsDialog.close());
+recordsDialog.addEventListener('close', () => refresh());
+
+document.querySelector('#record-form').addEventListener('submit', event => {
+  event.preventDefault();
+  if (!isOver(game.board) || game.saved) return;
+  const input = document.querySelector('#player');
+  const name = input.value.trim();
+  const error = document.querySelector('#record-error');
+  if (!name || name.length > 24) {
+    error.textContent = 'Введи имя от 1 до 24 символов, не только пробелы.';
+    input.focus();
+    return;
+  }
+  const record = { id: game.id, name, score: game.score, date: new Date().toISOString() };
+  const nextRecords = [...records.filter(item => item.id !== game.id), record]
+    .sort((a, b) => b.score - a.score || a.date.localeCompare(b.date)).slice(0, 10);
+  const nextGame = { ...game, saved: true };
+  if (!save(nextGame, nextRecords)) {
+    error.textContent = 'Результат не сохранён. Разреши хранение данных в браузере и попробуй снова.';
+    return;
+  }
+  records = nextRecords;
+  game = nextGame;
+  error.textContent = '';
+  refresh();
+  document.querySelector('#play-again').focus();
+});
 
 
 refresh();
